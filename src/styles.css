@@ -1,0 +1,82 @@
+:root { font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 14px; color: #222; background: #f6f6f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; }
+button { padding: 6px 14px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: #b3261e; border-color: #b3261e; color: #fff; font-weight: 600; }
+button.danger { color: #b3261e; border-color: #b3261e; }
+button.big { padding: 10px 18px; font-size: 1.1em; }
+input, select { padding: 5px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #ddd; }
+header h1 { font-size: 1.2em; margin: 0; color: #b3261e; }
+header nav { display: flex; gap: 4px; flex: 1; }
+header nav button { border: none; background: none; border-bottom: 3px solid transparent; border-radius: 0; }
+header nav button.on { border-bottom-color: #b3261e; font-weight: 600; }
+.year select { margin-left: 6px; }
+main { flex: 1; overflow: auto; padding: 12px 16px; }
+.devnote { background: #fff4ce; padding: 4px 16px; font-size: .9em; }
+.flash { position: fixed; bottom: 20px; right: 20px; background: #333; color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 30; }
+.fatal { padding: 40px; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar .search { width: 300px; }
+.counts { margin-left: auto; color: #555; }
+.table-wrap { background: #fff; border: 1px solid #ddd; border-radius: 6px; overflow: auto; max-height: calc(100vh - 190px); }
+.table-wrap.short { max-height: 320px; margin: 8px 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: #f0efec; font-weight: 600; }
+th.c, td.c { text-align: center; }
+tbody tr:hover { background: #fbf7f0; }
+tr.inactive td { color: #999; }
+tr.mourning td { background: #f3f0f7; }
+tr.dupe td { color: #999; text-decoration: line-through; }
+td.name .sub, .joints { color: #666; font-size: .88em; }
+td.empty { text-align: center; color: #777; padding: 30px; }
+.hint { color: #666; font-size: .9em; }
+.error { color: #b3261e; }
+.panel { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 16px 20px; max-width: 900px; }
+.panel h2, .modal h2 { margin-top: 0; font-size: 1.15em; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.form label { display: flex; flex-direction: column; gap: 3px; }
+.form label span { font-size: .85em; color: #555; }
+.form .wide, .form h3 { grid-column: 1 / -1; }
+.form h3 { margin: 8px 0 0; font-size: .95em; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+label.check { flex-direction: row !important; align-items: center; gap: 6px; }
+.joint { display: flex; gap: 8px; align-items: center; }
+.wide-btn { grid-column: 1 / -1; justify-self: start; }
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+.spacer { flex: 1; }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.modal { background: #fff; border-radius: 8px; padding: 20px 24px; width: 720px; max-height: 90vh; overflow: auto; }
+.steps { padding-left: 1.4em; color: #444; }
+.print-view { display: flex; gap: 32px; max-width: none; }
+.print-controls { width: 340px; display: flex; flex-direction: column; gap: 12px; }
+.print-controls label { display: flex; flex-direction: column; gap: 3px; }
+.pager { display: flex; align-items: center; gap: 12px; }
+.preview { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 10px; background: #ecebe7; border-radius: 6px; }
+.preview .postcard { zoom: 1.7; }
+
+/* はがき（mm 指定） */
+.postcard { position: relative; width: 100mm; height: 148mm; overflow: hidden; background: #fff; color: #000; }
+.postcard.guide { box-shadow: 0 0 0 .2mm #999, 0 1mm 3mm rgba(0,0,0,.15); }
+.pc-inner { position: absolute; inset: 0; }
+.pc-col { position: absolute; writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; line-height: 1; letter-spacing: .05em; }
+.pc-col .slot { display: inline-block; }
+.pc-zipbox { position: absolute; display: flex; align-items: center; justify-content: center; font-family: "OCR-B", "Arial", sans-serif; line-height: 1; }
+.pc-zipbox.guide { border: .3mm solid #e0473a; }
+
+.print-root { display: none; }
+@page { size: 100mm 148mm; margin: 0; }
+@media print {
+  html, body { background: #fff; }
+  #root { display: none; }
+  .print-root { display: block; }
+  .print-root .postcard { page-break-after: always; break-after: page; }
+}
+.zip-tools { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.zip-tools select { margin-left: 6px; max-width: 100%; }
+table.history { font-size: .92em; border: 1px solid #eee; }
+.panel h3 { font-size: 1em; margin: 20px 0 4px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+.panel p { margin: 4px 0 8px; }
