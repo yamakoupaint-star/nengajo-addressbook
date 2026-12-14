@@ -56,14 +56,22 @@ export function Postcard({ contact: c, sender, settings, guides }: Props) {
   const addr1 = toVerticalAddress(rawAddr1, settings.numberStyle);
   const addr2 = digitsToKanji(rawAddr2);
 
-  // 氏名の列：姓の枠・名の枠・敬称を揃え、連名は名の位置を主の名に合わせる
+  // 氏名の列：姓の枠・名の枠・敬称を揃え、連名は名の位置を主の名に合わせる。
+  // 会社・団体（名が空）は、名前と連名（部署・施設名など）をそれぞれ上から書く。
   const joints = c.joints.filter((j) => j.print);
+  const isOrg = c.firstName === "";
   const lastLen = [...c.lastName].length;
   const firstLen = Math.max([...c.firstName].length, ...joints.map((j) => [...j.firstName].length), 1);
-  const slots = lastLen + 1 + firstLen + 1 + 1; // 姓・空き・名・空き・敬称
+  const slots = isOrg
+    ? Math.max(lastLen, ...joints.map((j) => [...j.firstName].length)) + 2
+    : lastLen + 1 + firstLen + 1 + 1; // 姓・空き・名・空き・敬称
   const nameTop = office ? 36 : 30;
   const nameSize = fit("x".repeat(slots), 9, 148 - nameTop - 22, 5);
-  const nameCols = [{ last: c.lastName, first: c.firstName, hon: c.honorific }, ...joints.map((j) => ({ last: "", first: j.firstName, hon: j.honorific }))];
+  const nameCols = isOrg
+    ? [{ last: c.lastName, first: "", hon: c.honorific }, ...joints.map((j) => ({ last: j.firstName, first: "", hon: j.honorific }))]
+    : [{ last: c.lastName, first: c.firstName, hon: c.honorific }, ...joints.map((j) => ({ last: "", first: j.firstName, hon: j.honorific }))];
+  const lastSlot = (s: string) => (isOrg ? [...s].length + 1 : lastLen + 1);
+  const firstSlot = isOrg ? 0 : firstLen + 1;
   const colGap = nameSize * 1.25;
   const nameX = 50 + ((nameCols.length - 1) * colGap) / 2;
 
@@ -84,8 +92,8 @@ export function Postcard({ contact: c, sender, settings, guides }: Props) {
         {deptText && <Column x={nameX + nameSize + 1.5} y={32} size={fit(deptText, 4, 70)}>{deptText}</Column>}
         {nameCols.map((n, i) => (
           <Column key={i} x={nameX - i * colGap} y={nameTop} size={nameSize}>
-            <span className="slot" style={{ blockSize: "auto", inlineSize: `${lastLen + 1}em` }}>{n.last}</span>
-            <span className="slot" style={{ inlineSize: `${firstLen + 1}em` }}>{n.first}</span>
+            <span className="slot" style={{ inlineSize: `${lastSlot(n.last)}em` }}>{n.last}</span>
+            {firstSlot > 0 && <span className="slot" style={{ inlineSize: `${firstSlot}em` }}>{n.first}</span>}
             <span>{n.hon}</span>
           </Column>
         ))}

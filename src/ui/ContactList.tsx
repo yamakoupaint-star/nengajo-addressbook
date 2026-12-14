@@ -82,7 +82,7 @@ export function ContactList({ contacts, mailings, onEdit, onMailing }: Props) {
                 <tr key={c.id} className={!c.active ? "inactive" : m?.mourning ? "mourning" : ""} onDoubleClick={() => onEdit(c)}>
                   <td className="name">
                     {c.lastName} {c.firstName} {c.honorific}
-                    {c.joints.length > 0 && <span className="joints">（連名 {c.joints.map((j) => j.firstName).join("・")}）</span>}
+                    {c.joints.length > 0 && <span className="joints">（連名 {c.joints.map((j) => `${j.firstName} ${j.honorific}`).join("・")}）</span>}
                     {office && c.company && <div className="sub">{c.company}</div>}
                   </td>
                   <td>{office ? "会社" : "自宅"}</td>

@@ -142,3 +142,44 @@ describe("書き出し", () => {
     expect(isBackup({ foo: 1 })).toBe(false);
   });
 });
+
+import { parseAddressFile, detectFormat, looksLikeOrganization, splitStoredAddress } from "./fudegurume";
+describe("Jアドレス形式", () => {
+  // 筆ぐるめが書き出す .jad と同じ構成（値はすべて架空）
+  const T = ["T", ...HEADER.split(",").slice(0, 50), "暑中見舞い", "年賀状", "お中元", "お歳暮", "喪中", "クリスマス", "礼状", ...HEADER.split(",").slice(50)];
+  const I = ["I", ...T.slice(1).map((_, i) => `C${i}`)];
+  const d = (v: Record<string, string>) => ["D", ...T.slice(1).map((h) => v[h] ?? (/^敬称\d$/.test(h) ? "様" : ""))];
+  const q = (r: string[]) => r.map((x) => (x === "" ? "" : `"${x}"`)).join(",");
+  const text = [
+    q(T), q(I), q(["JADR", "1.0", "筆ぐるめ 25", "筆ぐるめ 25"]),
+    q(d({ 名前: "山田 太郎", 氏名読み: "ヤマダ タロウ", 敬称: "様", 自宅郵便番号: "1000001", 自宅住所: "東京都千代田区千代田1-1\\nサンプルハイツ101", 連名1: "花子 " })),
+    q(d({ 名前: "株式会社 サンプル商事", 氏名読み: "カブシキガイシャサンプルショウジ", 敬称: "御中", 自宅郵便番号: "1500001", 自宅住所: "東京都渋谷区神宮前1-1" })),
+    q(d({ 名前: "社会福祉法人 見本会", 氏名読み: "シャカイフクシホウジンミホンカイ", 自宅郵便番号: "2200012", 自宅住所: "横浜市西区1-1", 連名1: "見本保育園 ", 敬称1: "御中" })),
+  ].join("\r\n");
+
+  it("形式を自動で見分ける", () => {
+    expect(detectFormat(text)).toBe("jaddress");
+    expect(detectFormat(HEADER + "\r\n")).toBe("fudegurume-csv");
+  });
+  const p = parseAddressFile(text);
+  it("D行を取り込み、住所の\\nで2行に分ける", () => {
+    expect(p.format).toBe("jaddress");
+    expect(p.contacts).toHaveLength(3);
+    const a = p.contacts[0];
+    expect([a.lastName, a.firstName, a.homeAddress1, a.homeAddress2]).toEqual(["山田", "太郎", "東京都千代田区千代田1-1", "サンプルハイツ101"]);
+    expect(a.joints.map((j) => [j.firstName, j.honorific])).toEqual([["花子", "様"]]);
+  });
+  it("会社・団体名は姓名に分けない", () => {
+    const b = p.contacts[1];
+    expect([b.lastName, b.firstName, b.honorific]).toEqual(["株式会社　サンプル商事", "", "御中"]);
+    const c = p.contacts[2];
+    expect([c.lastName, c.firstName, c.honorific]).toEqual(["社会福祉法人　見本会", "", ""]);
+    expect(c.joints.map((j) => [j.firstName, j.honorific])).toEqual([["見本保育園", "御中"]]);
+  });
+  it("判定と住所分割", () => {
+    expect(looksLikeOrganization("佐藤 花子", "様")).toBe(false);
+    expect(looksLikeOrganization("見本町役場", "")).toBe(true);
+    expect(splitStoredAddress("A市1-1\\nBビル")).toEqual(["A市1-1", "Bビル"]);
+    expect(splitStoredAddress("A市1-1")).toEqual(["A市1-1", ""]);
+  });
+});
